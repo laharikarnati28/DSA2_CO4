@@ -1,0 +1,172 @@
+import java.util.Scanner;
+
+class Edge {
+
+    int source;
+    int destination;
+    int weight;
+
+    Edge(int source, int destination, int weight) {
+
+        this.source = source;
+        this.destination = destination;
+        this.weight = weight;
+    }
+}
+
+public class Main {
+
+    static void bellmanFord(Edge[] edges, int V, int E, int source,
+                            String[] names) {
+
+        int[] distance = new int[V];
+
+        for (int i = 0; i < V; i++) {
+            distance[i] = Integer.MAX_VALUE;
+        }
+
+        distance[source] = 0;
+
+        // Relax edges V-1 times
+        for (int i = 1; i < V; i++) {
+
+            for (int j = 0; j < E; j++) {
+
+                int u = edges[j].source;
+                int v = edges[j].destination;
+                int w = edges[j].weight;
+
+                if (distance[u] != Integer.MAX_VALUE &&
+                    distance[u] + w < distance[v]) {
+
+                    distance[v] = distance[u] + w;
+                }
+            }
+        }
+
+        // Check Negative Cycle
+        boolean negativeCycle = false;
+
+        for (int j = 0; j < E; j++) {
+
+            int u = edges[j].source;
+            int v = edges[j].destination;
+            int w = edges[j].weight;
+
+            if (distance[u] != Integer.MAX_VALUE &&
+                distance[u] + w < distance[v]) {
+
+                negativeCycle = true;
+                break;
+            }
+        }
+
+        System.out.println("\nShortest Distance From " +
+                           names[source] + ":");
+
+        for (int i = 0; i < V; i++) {
+
+            System.out.println(
+                names[i] + " -> " + distance[i]
+            );
+        }
+
+        System.out.println("\nRoute Analysis:");
+
+        if (negativeCycle) {
+
+            System.out.println(
+                "Invalid Tournament Route Detected!"
+            );
+        }
+
+        else {
+
+            System.out.println(
+                "No Invalid Tournament Routes Detected."
+            );
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println(
+            "SportsAnalytics - Athlete Performance System"
+        );
+
+        System.out.print(
+            "\nEnter Number of Nodes: "
+        );
+
+        int V = sc.nextInt();
+
+        String[] names = new String[V];
+
+        sc.nextLine();
+
+        for (int i = 0; i < V; i++) {
+
+            System.out.print(
+                "Enter Node Name " + i + ": "
+            );
+
+            names[i] = sc.nextLine();
+        }
+
+        System.out.print(
+            "\nEnter Number of Connections: "
+        );
+
+        int E = sc.nextInt();
+
+        Edge[] edges = new Edge[E];
+
+        System.out.println(
+            "\nEnter Source Destination Weight:"
+        );
+
+        for (int i = 0; i < E; i++) {
+
+            int source = sc.nextInt();
+            int destination = sc.nextInt();
+            int weight = sc.nextInt();
+
+            edges[i] =
+                new Edge(source, destination, weight);
+        }
+
+        System.out.println(
+            "\nSports Network Connections:"
+        );
+
+        for (int i = 0; i < E; i++) {
+
+            System.out.println(
+                names[edges[i].source] +
+                " -> " +
+                names[edges[i].destination] +
+                " (Weight " +
+                edges[i].weight +
+                ")"
+            );
+        }
+
+        System.out.print(
+            "\nEnter Source Node Index: "
+        );
+
+        int source = sc.nextInt();
+
+        bellmanFord(
+            edges,
+            V,
+            E,
+            source,
+            names
+        );
+
+        sc.close();
+    }
+}
